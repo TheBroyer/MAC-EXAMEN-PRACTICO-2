@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componente Práctico 2 – Medicina Complementaria y Alternativa</title>
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --text:#1b2433; --muted:#5b6678;
+  --navy:#1c3350; --gold:#f2b705; --goldsoft:#fff3c4; --line:#dfe3ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10151d; --surface:#18202b; --text:#e8ecf3; --muted:#9aa5b8; --navy:#9fc0e8; --gold:#f2b705; --goldsoft:#3a3210; --line:#2a3443; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:24px 18px 64px}
+header{border-left:8px solid var(--gold);padding:8px 0 8px 16px;margin-bottom:28px}
+header h1{margin:0;font-size:1.6rem;color:var(--navy);line-height:1.2}
+header p{margin:4px 0 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem}
+h2.unit{font-family:system-ui,sans-serif;font-size:1.05rem;background:var(--goldsoft);color:var(--text);padding:10px 14px;border-radius:6px;margin:36px 0 18px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+.case h3{margin:0 0 10px;font-family:system-ui,sans-serif;font-size:1.05rem;color:var(--navy);border-bottom:3px solid var(--gold);padding-bottom:6px}
+.case p.story{margin:0 0 14px;font-weight:600}
+.case h4{margin:0 0 6px;font-family:system-ui,sans-serif;font-size:.95rem;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.case ol{margin:0;padding-left:22px}
+.case li{margin-bottom:6px;font-weight:600}
+.empty{color:var(--muted);font-style:italic;margin:0}
+
+.case li{margin-bottom:14px}
+.case textarea{display:block;width:100%;margin-top:6px;min-height:64px;padding:10px 12px;font:400 1rem/1.5 Georgia,serif;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;resize:vertical}
+.case textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.bar{display:flex;gap:10px;margin-bottom:20px;font-family:system-ui,sans-serif}
+.bar button{padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;cursor:pointer;font-size:.9rem}
+.bar button:hover{border-color:var(--gold)}
+@media print{.bar{display:none}.case{break-inside:avoid;border:none}.case textarea{border:1px solid #999;background:#fff;color:#000}}
+
+.case li{margin-bottom:14px}
+.case{margin-bottom:40px;padding:0;overflow:hidden;scroll-margin-top:60px}
+.case h3{margin:0;padding:14px 22px;background:var(--goldsoft);border-bottom:3px solid var(--gold)}
+.case>*:not(h3){margin-left:22px;margin-right:22px}
+.case>p.story{margin-top:18px}
+.case>ol{margin-bottom:22px;padding-left:22px}
+.case>p.empty{margin-top:16px;margin-bottom:20px}
+nav.idx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;font-family:system-ui,sans-serif;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+nav.idx a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--navy);text-decoration:none;font-size:.85rem}
+nav.idx a:hover{border-color:var(--gold)}
+@media print{nav.idx{display:none}.case{break-before:page;break-inside:auto}.unit+.case{break-before:auto}}
+
+:root{--ok:#1e8e4e;--bad:#c0392b}
+@media (prefers-color-scheme: dark){:root{--ok:#4cc784;--bad:#ff7b6b}}
+.grade{margin:6px 22px 22px;font-family:system-ui,sans-serif}
+.grade button{padding:10px 18px;border:0;border-radius:6px;background:var(--gold);color:#1b2433;font-weight:700;cursor:pointer;font-size:.95rem}
+.grade button.sec{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:500;margin-left:8px}
+.score{margin-top:12px;font-weight:700;font-size:1.05rem}
+.score a{font-weight:500;margin-left:10px;color:var(--navy)}
+.fb{margin-top:8px;padding:8px 12px;border-radius:6px;font:.9rem/1.45 system-ui,sans-serif;border-left:4px solid}
+.fb.ok{border-color:var(--ok);color:var(--ok)}
+.fb.bad{border-color:var(--bad);color:var(--text)}
+.fb.bad b{color:var(--bad)}
+.fb button{margin-top:6px;padding:4px 10px;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:5px;cursor:pointer}
+.case textarea[disabled]{opacity:.85}
+#total{margin-left:auto;align-self:center;font-weight:700}
+@media print{.grade button,.fb button{display:none}}
+
+.off{display:none}
+nav.idx a.on{background:var(--gold);border-color:var(--gold);color:#1b2433;font-weight:700}
+.case{break-before:auto}
+@media print{.off{display:block}nav.idx{display:none}.case{break-before:page}.unit+.case{break-before:auto}}
+.case>p.story{margin:18px 22px 16px}
+.case>h4{margin:0 22px 12px}
+.case>p.empty{margin:16px 22px 20px}
+@media (max-width:480px){.wrap{padding:16px 12px 48px}.case>p.story{margin:14px 14px 12px}.case>h4{margin:0 14px 10px}.case>ol{padding-left:36px;margin-right:14px}.grade{margin:6px 14px 18px}header h1{font-size:1.35rem}}
+@media (max-width:480px){.case>ol:not(.x){margin-right:14px;margin-left:0}.case>.grade:not(.x){margin-left:14px;margin-right:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Componente Práctico 2<br>Medicina Complementaria y Alternativa</h1>
+  <p>Casos clínicos y preguntas de análisis</p>
+</header>
+<div class="bar"><button id="print">Imprimir / guardar PDF</button><button id="clear">Borrar respuestas</button><span id="total"></span></div>
+
+<nav class="idx" aria-label="Casos"><a href="#caso1">Caso 1</a><a href="#caso2">Caso 2</a><a href="#caso3">Caso 3</a><a href="#caso4">Caso 4</a><a href="#caso5">Caso 5</a><a href="#caso6">Caso 6</a><a href="#caso7">Caso 7</a><a href="#caso8">Caso 8</a></nav>
+<h2 class="unit">UNIDAD 3: FITOTERAPIA, TRATAMIENTOS BIOLÓGICOS Y MEDICINA BIOMOLECULAR</h2>
+
+<section class="case">
+  <h3 id="caso1">CASO 1: FITOTERAPIA</h3>
+  <p class="story">Paciente femenina de 35 años acude a consulta por presentar ansiedad, dificultad para conciliar el sueño y despertares frecuentes durante la noche, asociados al estrés laboral. Debido a sus molestias, decide iniciar por cuenta propia el consumo de infusiones de valeriana antes de dormir, ya que conoce sus propiedades relajantes. Además, utiliza clonazepam ocasionalmente. Días después presenta somnolencia excesiva y dificultad para mantenerse alerta.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Qué efecto terapéutico busca la paciente con este tratamiento?</li>
+    <li>¿Qué interacción farmacológica se produce?</li>
+    <li>¿Qué manifestación clínica puede explicar su somnolencia?</li>
+    <li>¿Qué precaución debe considerar el médico?</li>
+    <li>¿La fitoterapia puede sustituir el tratamiento convencional?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso2">CASO 2: PREPARACIÓN Y ADMINISTRACIÓN FITOTERAPÉUTICA</h3>
+  <p class="story">Paciente masculino de 45 años acude al centro de salud por dolor muscular y dificultad para dormir. Refiere utilizar valeriana para descansar y preparar infusiones de manzanilla después de las comidas. También utiliza cataplasmas de matico sobre la piel. Sin embargo, desconoce las dosis adecuadas y combina estos preparados con medicamentos convencionales sin consultar al médico.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Qué planta se utiliza para favorecer el sueño?</li>
+    <li>¿Qué método se utiliza para preparar raíces y corteza?</li>
+    <li>¿Qué es una tintura madre?</li>
+    <li>¿Qué puede provocar una dosis excesiva de plantas medicinales?</li>
+    <li>¿Qué debe verificarse antes de recomendar un fitofármaco?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso3">CASO 3: TRATAMIENTOS FARMACOLÓGICOS Y BIOLÓGICOS</h3>
+  <p class="story">Paciente masculino de 60 años, diabético y dislipidémico en tratamiento crónico con metformina, atorvastatina y omeprazol desde hace un año, además de un multivitamínico natural comprado en un mercado informal sin registro sanitario. Acude por presentar parestesias distales en miembros inferiores, calambres nocturnos y mialgias generalizadas de 3 meses de evolución. Al examen físico se evidencia disminución de la sensibilidad vibratoria en pies y dolor muscular leve a la palpación. Los laboratorios reportan vitamina B12 sérica en 205 pg/mL, magnesio sérico disminuido y CPK normal.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Qué alteración neurológica debe considerarse en el diagnóstico diferencial de las parestesias del paciente?</li>
+    <li>¿Qué evaluación inicial permitiría identificar otros desequilibrios bioquímicos en el paciente?</li>
+    <li>¿Qué medicamento podría explicar la hipomagnesemia y los calambres nocturnos?</li>
+    <li>¿Qué principio de la medicina biomolecular se busca recuperar al corregir las deficiencias nutricionales del paciente?</li>
+    <li>¿Cómo se relaciona la atorvastatina con las mialgias del paciente?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso4">CASO 4: OXIGENOTERAPIA Y OZONOTERAPIA</h3>
+  <p class="story">Un hombre de 67 años con antecedente de enfermedad pulmonar obstructiva crónica (EPOC) acude a emergencias por disnea progresiva, somnolencia y dificultad respiratoria. Al examen físico presenta taquipnea, uso de músculos accesorios y una saturación de oxígeno del 82 % al aire ambiente. Se inicia oxigenoterapia mediante un dispositivo de bajo flujo con dos pequeñas prolongaciones que se introducen en las fosas nasales. Durante el tratamiento, el médico mantiene una saturación entre el 88 y el 92 %, ajustando progresivamente el aporte de oxígeno y vigilando el estado de conciencia y la ventilación del paciente.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Qué alteración fisiológica justifica el inicio de la oxigenoterapia en este paciente?</li>
+    <li>¿Qué dispositivo se emplea inicialmente para administrar oxígeno en este caso?</li>
+    <li>¿Qué complicación respiratoria se busca prevenir mediante la administración controlada de oxígeno en este paciente?</li>
+    <li>¿Qué método no invasivo permite monitorizar continuamente la saturación de oxígeno durante el tratamiento?</li>
+    <li>¿Qué estrategia terapéutica permite ajustar el aporte de oxígeno según la respuesta clínica del paciente y evitar una administración excesiva?</li>
+  </ol>
+</section>
+
+<h2 class="unit">UNIDAD 4: HOMEOPATÍA, QUIROPRÁCTICA Y ACUPUNTURA</h2>
+
+<section class="case">
+  <h3 id="caso5">CASO 5: HOMEOPATÍA</h3>
+  <p class="story">Paciente femenina de 42 años acude a consulta por fatiga persistente, sensación de pesadez corporal, distensión abdominal y digestiones lentas. Refiere episodios frecuentes de preocupación y dificultad para manejar el estrés emocional. Además, presenta debilidad muscular y tendencia al aumento de peso. Según los fundamentos energéticos de la Medicina Tradicional China, estas manifestaciones se relacionan con un desequilibrio del órgano encargado de transformar y transportar los nutrientes, producir sangre y controlar los músculos.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>Considerando la teoría Zang-Fu, ¿cómo se clasifica energéticamente el Bazo?</li>
+    <li>Frente a la debilidad muscular de la paciente, ¿qué función del Bazo está comprometida?</li>
+    <li>Partiendo de las manifestaciones emocionales de la paciente, ¿qué emoción se relaciona con el desequilibrio del Bazo?</li>
+    <li>¿Qué función digestiva principal se encuentra alterada?</li>
+    <li>¿Qué sabor y estación corresponden a este elemento?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso6">CASO 6: QUIROPRÁCTICA Y BIOMECÁNICA ARTICULAR</h3>
+  <p class="story">Paciente masculino de 67 años consulta por dolor cervical persistente. Refiere antecedente de osteoporosis severa diagnosticada hace varios años. Durante la evaluación presenta dolor a la palpación y limitación de la movilidad cervical. El paciente solicita tratamiento mediante manipulación vertebral para aliviar sus molestias.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Cuál es el principal factor de riesgo que presenta el paciente?</li>
+    <li>¿Está indicada la manipulación vertebral HVLA?</li>
+    <li>Mencione otras tres contraindicaciones absolutas de HVLA.</li>
+    <li>¿Qué documento debe obtenerse antes de realizar cualquier procedimiento manipulativo?</li>
+    <li>¿Qué información debe explicarse al paciente?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso7">CASO 7: FUNDAMENTOS ENERGÉTICOS DE LA ACUPUNTURA</h3>
+  <p class="story">Una mujer de 32 años acude a consulta por dolor epigástrico recurrente, distensión abdominal e irritabilidad. Refiere que los síntomas digestivos empeoran durante períodos de estrés emocional. Desde la Medicina Tradicional China, se identifica un estancamiento del Qi del Hígado que afecta al Bazo y al Estómago, alterando el equilibrio entre los elementos Madera y Tierra. Se plantea tratamiento complementario mediante acupuntura para favorecer la circulación del Qi.</p>
+  <h4>PREGUNTAS DEL ANÁLISIS:</h4>
+  <ol>
+    <li>¿Qué teoría de la Medicina Tradicional China explica el equilibrio dinámico entre las fuerzas opuestas y complementarias presentes en el organismo?</li>
+    <li>¿Qué elemento de la teoría Wu Xing se relaciona con el Hígado y la Vesícula Biliar, y qué emoción se le asocia?</li>
+    <li>¿Qué ciclo de los Cinco Elementos regula la relación de control entre Madera y Tierra?</li>
+    <li>¿Qué sustancia vital de la Medicina Tradicional China se encuentra alterada cuando existe una dificultad en la circulación de la energía funcional del organismo?</li>
+    <li>¿Qué estrategia terapéutica propia de la acupuntura se plantea para favorecer la circulación del Qi y recuperar el equilibrio energético?</li>
+  </ol>
+</section>
+
+<section class="case">
+  <h3 id="caso8">CASO 8: TÉCNICAS DE ACUPUNTURA Y TERAPIAS ASOCIADAS</h3>
+  <p class="story">Rosa, una mujer de 58 años, acude al centro de salud por presentar dolor crónico en ambas rodillas desde hace seis meses, acompañado de rigidez y dificultad para caminar. Tras la valoración médica, se diagnostica osteoartritis de rodilla. La paciente manifiesta temor a las agujas y solicita una terapia complementaria que le ayude a disminuir el dolor y mejorar su movilidad. El médico considera la posibilidad de incorporar técnicas de Medicina Alternativa y Complementaria, seleccionando el procedimiento más adecuado según las condiciones clínicas y preferencias de la paciente.</p>
+  <h4>PREGUNTAS DE ANÁLISIS</h4>
+  <ol>
+    <li>¿Qué técnica de acupuntura podría utilizarse para estimular los puntos sin introducir agujas?</li>
+    <li>¿Qué técnica complementaria utiliza presión digital sobre puntos acupunturales?</li>
+    <li>¿Qué tipo de electroacupuntura se utiliza principalmente para el manejo del dolor crónico?</li>
+    <li>¿Qué terapia utiliza ventosas para generar presión negativa sobre la piel y favorecer la circulación local?</li>
+    <li>¿Qué criterio debe considerar el médico al seleccionar una terapia de Medicina Alternativa y Complementaria?</li>
+  </ol>
+</section>
+</div>
+<script>
+(function(){
+  var tas=[];
+  document.querySelectorAll('.case ol').forEach(function(ol,i){
+    var c=ol.closest('.case').querySelector('h3').textContent.match(/CASO (\d+)/)[1];
+    ol.querySelectorAll('li').forEach(function(li,j){
+      var t=document.createElement('textarea');
+      t.setAttribute('aria-label','Respuesta caso '+c+', pregunta '+(j+1));
+      t.placeholder='Escribe tu respuesta aquí…';
+      t.dataset.k='c'+c+'q'+(j+1);
+      try{var v=localStorage.getItem(t.dataset.k);if(v)t.value=v;}catch(e){}
+      t.addEventListener('input',function(){
+        fit(t);try{localStorage.setItem(t.dataset.k,t.value);}catch(e){}
+      });
+      li.appendChild(t);tas.push(t);
+    });
+  });
+  function fit(t){t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px';}
+  tas.forEach(fit);
+  document.getElementById('print').onclick=function(){window.print();};
+  document.getElementById('clear').onclick=function(){
+    if(!confirm('¿Borrar todas las respuestas?'))return;
+    tas.forEach(function(t){t.value='';fit(t);try{localStorage.removeItem(t.dataset.k);}catch(e){}});
+  };
+})();
+</script>
+<script>
+(function(){
+var K={
+1:[["Efecto sedante y mejora del sueño.",[["sedant","relaj","calm","ansiolit","sueno","dormir","insomnio"]]],
+   ["Depresión del sistema nervioso central.",[["deprim","depresion","sedacion","sinerg","potenci","snc","sistema nervioso"]]],
+   ["Sedación excesiva.",[["sedacion","sedante","depres"]]],
+   ["Evitar la combinación sin supervisión médica.",[["evitar","supervis","no combin","no mezclar","control medic","vigil"]]],
+   ["No, es un tratamiento complementario.",[["\\bno\\b"],["complement","sustitu","reempl"]]]],
+2:[["Valeriana como sedante natural.",[["valeriana"]]],
+   ["Decocción mediante hervor prolongado.",[["decoccion","hervor","hervir","cocer","coccion"]]],
+   ["Extracto concentrado en alcohol.",[["alcohol","extracto","concentrad"]]],
+   ["Intoxicación y daño hepático.",[["intoxic","hepat","higado","toxic"]]],
+   ["Su registro sanitario ARCSA.",[["arcsa","registro"]]]],
+3:[["Neuropatía periférica.",[["neuropat"]]],
+   ["Perfil de biomarcadores y evaluación nutricional.",[["biomarcador","nutricional","perfil"]]],
+   ["El omeprazol por su uso prolongado.",[["omeprazol","bomba de protones","ibp"]]],
+   ["La homeostasis bioquímica.",[["homeostasis","equilibrio"]]],
+   ["Disminuye la síntesis de coenzima Q10, favoreciendo los síntomas musculares.",[["coenzima","q10","coq10","ubiquinona"]]]],
+4:[["Hipoxemia arterial significativa.",[["hipoxemia","hipoxia","baja saturacion"]]],
+   ["Cánula nasal convencional.",[["canula","nasal","puntas","gafas"]]],
+   ["Retención de CO₂.",[["co2","dioxido","hipercapnia","retencion","carbonico"]]],
+   ["Oximetría de pulso.",[["oximetr","pulsioximet","saturometro"]]],
+   ["Titulación del oxígeno.",[["titul"]]]],
+5:[["De naturaleza Yin.",[["yin"]]],
+   ["Gestión energética de los músculos.",[["musculo","gestion","energ","control"]]],
+   ["Quedarse preocupado (preocupación).",[["preocup","rumia","pensamiento excesivo"]]],
+   ["Transformar y transportar nutrientes.",[["transform","transport"]]],
+   ["Sabor dulce, verano tardío.",[["dulce"],["verano tardio","final del verano","fin del verano","ultimo verano","tardio"]]]],
+6:[["Osteoporosis severa.",[["osteopor"]]],
+   ["No, por el elevado riesgo de fractura.",[["\\bno\\b"],["fractura","riesgo","osteopor"]]],
+   ["Fractura vertebral aguda, tumor vertebral e infección vertebral.",[["fractura"],["tumor","neoplasia","cancer"],["infecci"]]],
+   ["El consentimiento informado.",[["consentimiento"]]],
+   ["Procedimiento, beneficios, riesgos y alternativas terapéuticas.",[["riesgo"],["beneficio"]]]],
+7:[["Teoría del Yin-Yang.",[["yin","yang"]]],
+   ["Elemento Madera, asociado con la ira.",[["madera"],["ira","enojo","colera","rabia","enfado"]]],
+   ["Ciclo Ko (control).",[["\\bko\\b","\\bke\\b","control"]]],
+   ["Qi, o energía vital.",[["\\bqi\\b","\\bchi\\b","\\bki\\b","energia"]]],
+   ["Estimulación de puntos energéticos mediante acupuntura.",[["punto","acupuntura","estimul","aguja"]]]],
+8:[["Laserpuntura.",[["laser"]]],
+   ["Digitopuntura o acupresión.",[["digito","acupresion","presion"]]],
+   ["Baja frecuencia de 2–4 Hz.",[["baja","2-4","2 a 4","2–4"]]],
+   ["Cupping o ventosaterapia.",[["cupping","ventosa"]]],
+   ["El diagnóstico, las condiciones clínicas y las contraindicaciones del paciente.",[["diagnostic","condicion","contraindic","clinic"]]]]
+};
+var results={};window.__resetCase=function(c){var h=document.getElementById('caso'+c);reset(c,h.closest('.case').querySelector('.grade'));};
+function norm(t){return " "+t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")+" ";}
+function ok(txt,groups){var n=norm(txt);return groups.every(function(g){return g.some(function(k){return new RegExp(k).test(n);});});}
+function tas(c){return [1,2,3,4,5].map(function(q){return document.querySelector('textarea[data-k="c'+c+'q'+q+'"]');});}
+function total(){
+  var a=0,b=0;Object.keys(results).forEach(function(c){a+=results[c];b+=5;});
+  document.getElementById('total').textContent=b?('Total: '+a+' / '+b):'';
+}
+function reset(c,box,marks){
+  var all=!marks||marks.every(Boolean);
+  tas(c).forEach(function(t,i){
+    var f=t.parentNode.querySelector('.fb');if(f)f.remove();
+    if(all||!marks[i]){
+      t.value='';t.style.height='64px';t.disabled=false;
+      try{localStorage.removeItem(t.dataset.k);}catch(e){}
+    }else{t.disabled=true;}
+  });
+  box.innerHTML='';delete results[c];total();addBtn(c,box);
+  var first=tas(c).filter(function(t){return !t.disabled;})[0];
+  if(first)first.focus();
+}
+function addBtn(c,box){
+  var b=document.createElement('button');b.textContent='Calificar caso '+c;
+  b.onclick=function(){grade(c,box);};box.appendChild(b);
+}
+function grade(c,box){
+  var score=0,t=tas(c),marks=[];
+  t.forEach(function(ta,i){
+    var good=ok(ta.value,K[c][i][1]);marks[i]=good;
+    var fb=document.createElement('div');
+    if(good){fb.className='fb ok';fb.innerHTML='<b>Correcta.</b>';}
+    else{
+      fb.className='fb bad';
+      fb.innerHTML='<b>'+(ta.value.trim()?'Incorrecta.':'Sin responder.')+'</b> Respuesta del documento: '+K[c][i][0];
+      if(ta.value.trim()){
+        var m=document.createElement('button');m.textContent='Mi respuesta es equivalente';
+        m.onclick=function(){fb.className='fb ok';fb.innerHTML='<b>Correcta</b> (marcada por ti).';marks[i]=true;recount();};
+        fb.appendChild(document.createElement('br'));fb.appendChild(m);
+      }
+    }
+    ta.disabled=true;ta.parentNode.appendChild(fb);
+  });
+  function recount(){
+    var s=marks.filter(Boolean).length;results[c]=s;total();draw(s);
+  }
+  function draw(s){
+    box.innerHTML='';
+    var d=document.createElement('div');d.className='score';
+    d.textContent='Calificación: '+s+' / 5';
+    var next=Object.keys(K).map(Number).filter(function(n){return n>c;})[0];
+    if(next){var a=document.createElement('a');a.href='#caso'+next;a.textContent='Pasar al siguiente caso';d.appendChild(a);}
+    box.appendChild(d);
+    var r=document.createElement('button');r.className='sec';r.textContent='Reintentar';
+    r.onclick=function(){reset(c,box,marks);};
+    box.appendChild(r);
+  }
+  recount();
+}
+Object.keys(K).forEach(function(c){
+  var h=document.getElementById('caso'+c);if(!h)return;
+  var box=document.createElement('div');box.className='grade';
+  h.closest('.case').appendChild(box);addBtn(c,box);
+});
+document.getElementById('clear').addEventListener('click',function(){
+  setTimeout(function(){
+    var all=[].slice.call(document.querySelectorAll('.case textarea'));
+    if(all.every(function(t){return !t.value;})){
+      Object.keys(K).forEach(function(c){var box=document.getElementById('caso'+c).closest('.case').querySelector('.grade');reset(c,box);});
+    }
+  },0);
+});
+})();
+</script>
+<script>
+(function(){
+  var cases=[].slice.call(document.querySelectorAll('.case'));
+  var links=[].slice.call(document.querySelectorAll('nav.idx a'));
+  function show(n){
+    var id='caso'+n;
+    cases.forEach(function(c){
+      var on=c.querySelector('h3').id===id;
+      c.classList.toggle('off',!on);
+      var u=c.previousElementSibling;
+      while(u&&!u.classList.contains('unit')&&!u.classList.contains('case'))u=u.previousElementSibling;
+      if(u&&u.classList.contains('unit'))u.classList.toggle('off',!on);
+    });
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    window.scrollTo(0,0);
+  }
+  function fromHash(){var m=location.hash.match(/^#caso(\d+)$/);show(m?m[1]:1);}
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+})();
+</script>
+<script>
+(function(){
+  var old=document.getElementById('clear');
+  var btn=old.cloneNode(true);old.parentNode.replaceChild(btn,old);
+  var armed=false,timer=null;
+  function disarm(){armed=false;btn.textContent='Borrar respuestas';btn.style.borderColor='';clearTimeout(timer);}
+  btn.addEventListener('click',function(){
+    if(!armed){
+      armed=true;btn.textContent='¿Seguro? Pulsa otra vez para borrar todo';btn.style.borderColor='#c0392b';
+      timer=setTimeout(disarm,4000);return;
+    }
+    disarm();
+    document.querySelectorAll('.case textarea').forEach(function(t){
+      t.value='';t.disabled=false;t.style.height='64px';
+      try{localStorage.removeItem(t.dataset.k);}catch(e){}
+    });
+    [1,2,3,4,5,6,7,8].forEach(function(c){if(window.__resetCase)window.__resetCase(c);});
+    document.getElementById('total').textContent='';
+  });
+})();
+</script>
+</body>
+</html>
